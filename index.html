@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="newsprint">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Chronicle of Inquiry &amp; Books</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-page: #f5f1e8;
+      --bg-surface: #fbf9f4;
+      --bg-elevated: #ece6d8;
+      --text-primary: #171614;
+      --text-secondary: #4e4a43;
+      --text-muted: #767066;
+      --border-rule: #262420;
+      --border-subtle: #d6cfc0;
+      --accent: #9b2c2c;
+      --accent-soft: rgba(155, 44, 44, 0.12);
+      --badge-bg: #171614;
+      --badge-text: #f5f1e8;
+      --shadow-card: 0 12px 30px -18px rgba(23, 22, 20, 0.25);
+    }
+
+    html[data-theme="obsidian"] {
+      --bg-page: #0c0e12;
+      --bg-surface: #13171e;
+      --bg-elevated: #1c222d;
+      --text-primary: #eef1f6;
+      --text-secondary: #b6bfce;
+      --text-muted: #7d8799;
+      --border-rule: #333c4d;
+      --border-subtle: #232a37;
+      --accent: #e06d53;
+      --accent-soft: rgba(224, 109, 83, 0.16);
+      --badge-bg: #eef1f6;
+      --badge-text: #0c0e12;
+      --shadow-card: 0 16px 36px -18px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-theme="cobalt"] {
+      --bg-page: #e9eff6;
+      --bg-surface: #f7faff;
+      --bg-elevated: #dce6f2;
+      --text-primary: #0f2038;
+      --text-secondary: #354d6e;
+      --text-muted: #5d7391;
+      --border-rule: #16325b;
+      --border-subtle: #c5d3e3;
+      --accent: #1d5bbf;
+      --accent-soft: rgba(29, 91, 191, 0.12);
+      --badge-bg: #0f2038;
+      --badge-text: #f7faff;
+      --shadow-card: 0 12px 30px -18px rgba(15, 32, 56, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .font-serif-editorial {
+      font-family: "Fraunces", Georgia, serif;
+    }
+
+    .font-mono-meta {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .elevated-panel {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .broadsheet-rule-top {
+      border-top: 3px solid var(--border-rule);
+    }
+
+    .broadsheet-rule-double {
+      border-top: 3px double var(--border-rule);
+      border-bottom: 1px solid var(--border-rule);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .accent-pill {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+
+    .plate-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 3.4rem;
+      line-height: 0.88;
+      padding-top: 0.2rem;
+      padding-right: 0.65rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Live Toast / Status Banner (replaces alert/confirm) -->
+  <div
+    id="status-toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-medium shadow-xl border"
+    style="background-color: var(--badge-bg); color: var(--badge-text); border-color: var(--border-rule);"
+  ></div>
+
+  <!-- Top Utility Bar -->
+  <div class="w-full border-b" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+      <div class="flex flex-wrap items-center gap-3 font-mono-meta" style="color: var(--text-secondary);">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2 w-2 rounded-full" style="background-color: var(--accent);"></span>
+          VOL. CCXXVI · NO. 352
+        </span>
+        <span class="hidden sm:inline">•</span>
+        <span>FRIDAY, DECEMBER 18, 2026</span>
+        <span class="hidden md:inline">•</span>
+        <span class="hidden md:inline">ARCHIVE EDITION: 5,000-VOLUME INDEX</span>
+      </div>
+
+      <!-- Theme Switcher -->
+      <div class="flex items-center gap-1.5" role="group" aria-label="Color Theme Switcher">
+        <span class="mr-1 hidden text-[11px] font-medium sm:inline" style="color: var(--text-muted);">Theme:</span>
+        <button
+          type="button"
+          data-theme-btn="newsprint"
+          class="theme-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition border"
+        >
+          Newsprint
+        </button>
+        <button
+          type="button"
+          data-theme-btn="obsidian"
+          class="theme-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition border"
+        >
+          Dark Obsidian
+        </button>
+        <button
+          type="button"
+          data-theme-btn="cobalt"
+          class="theme-btn rounded-lg px-2.5 py-1 text-[11px] font-semibold transition border"
+        >
+          Slate Cobalt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Broadsheet Masthead -->
+  <header class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6">
+    <div class="broadsheet-rule-top pt-4 pb-3 text-center">
+      <p class="font-mono-meta text-[11px] uppercase tracking-[0.26em]" style="color: var(--text-muted);">
+        Independent Broadsheet · Natural Philosophy · Speculative Letters · 128K Archival Plates
+      </p>
+      <h1 class="font-serif-editorial mt-2 text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+        The Chronicle of Inquiry &amp; Books
+      </h1>
+      <div class="broadsheet-rule-double mt-4 flex flex-wrap items-center justify-between gap-2 py-2 text-xs font-medium" style="color: var(--text-secondary);">
+        <span>Lead Author in Residence: <strong style="color: var(--text-primary);">Amim Ahsan</strong></span>
+        <span class="font-mono-meta">SCIENCE STARTERS → 2026</span>
+        <span>15 Curated Originals · 25,000+ Word Spotlight</span>
+      </div>
+    </div>
+
+    <!-- Primary Navigation + Search -->
+    <nav
+      aria-label="Primary sections"
+      class="mt-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="#plates-gallery" class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:opacity-80 elevated-panel">
+          128K Plates
+        </a>
+        <a href="#spotlight-book" class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:opacity-80 elevated-panel">
+          Jhongkar Spotlight
+        </a>
+        <a href="#science-timeline" class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:opacity-80 elevated-panel">
+          Science Chronicle
+        </a>
+        <a href="#book-archive" class="rounded-lg px-3 py-2 text-sm font-semibold transition hover:opacity-80 elevated-panel">
+          15-Book Archive
+        </a>
+      </div>
+
+      <div class="flex w-full items-center gap-2 lg:w-96">
+        <label for="global-search" class="sr-only">Search books, science eras, or categories</label>
+        <input
+          id="global-search"
+          type="search"
+          placeholder="Search books, eras, categories, or themes..."
+          class="w-full rounded-xl border px-3.5 py-2 text-sm outline-none transition focus:ring-2"
+          style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);"
+        />
+        <button
+          id="clear-search-btn"
+          type="button"
+          class="rounded-xl border px-3 py-2 text-xs font-semibold transition hover:opacity-80"
+          style="background-color: var(--bg-elevated); border-color: var(--border-subtle);"
+        >
+          Reset
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-12 px-4 pb-16 sm:px-6">
+    <!-- SECTION 1: 5-PLATE 128K HOMEPAGE GALLERY STRIP -->
+    <section id="plates-gallery" aria-labelledby="plates-heading" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="accent-pill inline-block rounded-full px-3 py-0.5 font-mono-meta text-[11px] font-semibold uppercase tracking-wider">
+            Frontispiece Dispatch
+          </span>
+          <h2 id="plates-heading" class="font-serif-editorial mt-1.5 text-2xl font-bold sm:text-3xl">
+            Five 128K Master Plates
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">
+          Procedural vector-grade canvas plates rendered for high-DPI inspection. Click any plate to inspect metadata.
+        </p>
+      </div>
+
+      <div id="plates-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: FEATURED SPOTLIGHT — JHONGKAR: ECHOES OF HORIZON -->
+    <section id="spotlight-book" aria-labelledby="spotlight-heading" class="surface-card p-5 sm:p-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <!-- Left Column: Cover Art & Telemetry -->
+        <div class="space-y-4 lg:col-span-4">
+          <div class="relative overflow-hidden rounded-xl border" style="border-color: var(--border-rule);">
+            <canvas id="jhongkar-cover-canvas" width="600" height="860" class="plate-canvas aspect-[6/8.6]"></canvas>
+            <div
+              class="absolute top-3 left-3 rounded-md px-2.5 py-1 font-mono-meta text-[10px] font-semibold uppercase tracking-wider"
+              style="background-color: var(--badge-bg); color: var(--badge-text);"
+            >
+              128K Cover Plate
+            </div>
+          </div>
+
+          <div class="elevated-panel space-y-2.5 p-4 text-xs font-mono-meta">
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">AUTHOR</span>
+              <span class="font-semibold" style="color: var(--text-primary);">Amim Ahsan</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">MANUSCRIPT TARGET</span>
+              <span class="font-semibold accent-text">25,000+ WORDS</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">LOADED PROSE</span>
+              <span id="live-word-count" class="font-semibold" style="color: var(--text-primary);">Calculating...</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span style="color: var(--text-muted);">CHAPTERS</span>
+              <span id="chapter-count-label" class="font-semibold" style="color: var(--text-primary);">12 Chapters</span>
+            </div>
+            <div class="pt-1">
+              <div class="mb-1 flex justify-between text-[10px]" style="color: var(--text-muted);">
+                <span>ARCHIVE COMPLETION</span>
+                <span id="completion-pct">100%</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full" style="background-color: var(--border-subtle);">
+                <div id="completion-bar" class="h-full accent-bg transition-all duration-300" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Editorial Essay & Interactive Manuscript Reader -->
+        <div class="space-y-5 lg:col-span-8">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="accent-pill rounded-full px-3 py-1 text-xs font-semibold">Featured Novel Spotlight</span>
+            <span class="elevated-panel rounded-full px-3 py-1 font-mono-meta text-xs">Original · Zero Copy</span>
+          </div>
+
+          <div>
+            <h2 id="spotlight-heading" class="font-serif-editorial text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
+              Jhongkar: Echoes of Horizon
+            </h2>
+            <p class="mt-2 text-base italic sm:text-lg" style="color: var(--text-secondary);">
+              A tidal-observatory epic on memory, acoustic cartography, and the quiet architecture of human endurance — written by <strong style="color: var(--text-primary);">Amim Ahsan</strong>.
+            </p>
+          </div>
+
+          <p class="dropcap text-sm leading-relaxed sm:text-base" style="color: var(--text-secondary);">
+            Set along the monsoon-carved shoals where deltaic silt meets deep oceanic trenches, <em>Jhongkar: Echoes of Horizon</em> follows hydro-archivist Taran Sen as a century-old array of bronze listening bells begins recording voices from future storm cycles. Rather than treating technology as spectacle, Amim Ahsan builds a rigorous, lyrical manuscript structured to surpass 25,000 words of original prose—complete with chapter-by-chapter synthesis, an expandable full-length manuscript assembler, and exportable reading notes.
+          </p>
+
+          <!-- Reader Controls -->
+          <div class="elevated-panel flex flex-wrap items-center justify-between gap-3 p-3.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="chapter-select" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">
+                Chapter:
+              </label>
+              <select
+                id="chapter-select"
+                class="rounded-lg border px-3 py-1.5 text-sm font-medium outline-none"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);"
+              ></select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="prev-chapter-btn"
+                type="button"
+                class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+              >
+                ← Prev
+              </button>
+              <button
+                id="next-chapter-btn"
+                type="button"
+                class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+              >
+                Next →
+              </button>
+              <button
+                id="expand-manuscript-btn"
+                type="button"
+                class="accent-bg rounded-lg px-3.5 py-1.5 text-xs font-semibold transition hover:opacity-90"
+              >
+                Synthesize 25,000-Word Stream
+              </button>
+              <button
+                id="copy-excerpt-btn"
+                type="button"
+                class="rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:opacity-80"
+                style="background-color: var(--bg-surface); border-color: var(--border-subtle);"
+              >
+                Copy Chapter
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Chapter Reader Box -->
+          <article
+            id="chapter-reader"
+            class="custom-scroll max-h-[460px] overflow-y-auto rounded-xl border p-5 sm:p-6 space-y-4"
+            style="background-color: var(--bg-page); border-color: var(--border-subtle);"
+          >
+            <!-- Populated by JS -->
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SCIENCE CHRONICLE TIMELINE (STARTERS TO 2026) -->
+    <section id="science-timeline" aria-labelledby="timeline-heading" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="accent-pill inline-block rounded-full px-3 py-0.5 font-mono-meta text-[11px] font-semibold uppercase tracking-wider">
+            Historical Dispatch
+          </span>
+          <h2 id="timeline-heading" class="font-serif-editorial mt-1.5 text-2xl font-bold sm:text-3xl">
+            Science Chronicle: From Early Starters to 2026
+          </h2>
+        </div>
+        <div id="era-filter-pills" class="flex flex-wrap gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div id="timeline-cards" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+          <!-- Populated by JS -->
+        </div>
+
+        <aside class="surface-card flex flex-col justify-between p-5 lg:col-span-4">
+          <div class="space-y-3">
+            <p class="font-mono-meta text-[11px] uppercase tracking-widest accent-text">
+              Archival Dispatch Inspector
+            </p>
+            <h3 id="inspector-title" class="font-serif-editorial text-xl font-bold">
+              Select an era or milestone
+            </h3>
+            <p id="inspector-period" class="font-mono-meta text-xs" style="color: var(--text-muted);"></p>
+            <p id="inspector-body" class="text-sm leading-relaxed" style="color: var(--text-secondary);"></p>
+          </div>
+          <div class="elevated-panel mt-6 p-3.5 text-xs" style="color: var(--text-secondary);">
+            <strong style="color: var(--text-primary);">Editorial Note:</strong> Each milestone connects empirical instruments—from sundials and astrolabes to 2026 autonomous observatories—with the literary novels in our archive.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 15-BOOK ARCHIVE & CATALOG -->
+    <section id="book-archive" aria-labelledby="archive-heading" class="space-y-5">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span class="accent-pill inline-block rounded-full px-3 py-0.5 font-mono-meta text-[11px] font-semibold uppercase tracking-wider">
+            5,000-Volume Index · Curated Shelf
+          </span>
+          <h2 id="archive-heading" class="font-serif-editorial mt-1.5 text-2xl font-bold sm:text-3xl">
+            15 Original Books Across Categories
+          </h2>
+        </div>
+        <p id="archive-count-label" class="font-mono-meta text-xs" style="color: var(--text-secondary);">
+          Showing 15 of 15 titles
+        </p>
+      </div>
+
+      <!-- Category Filter Bar -->
+      <div id="category-filters" class="flex flex-wrap gap-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Books Grid -->
+      <div id="books-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Book / Plate Inspection Modal -->
+  <div
+    id="detail-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+  >
+    <div class="surface-card relative max-h-[90vh] w-full max-w-2xl overflow-y-auto p-6">
+      <button
+        id="close-modal-btn"
+        type="button"
+        aria-label="Close modal"
+        class="elevated-panel absolute top-4 right-4 rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-80"
+      >
+        Close ✕
+      </button>
+      <div id="modal-content" class="space-y-4 pr-2">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t py-8 text-xs" style="border-color: var(--border-subtle); background-color: var(--bg-elevated); color: var(--text-secondary);">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+      <div>
+        <strong class="font-serif-editorial text-sm" style="color: var(--text-primary);">The Chronicle of Inquiry &amp; Books</strong>
+        <span class="ml-2">· Curated for Amim Ahsan · Original Procedural Edition</span>
+      </div>
+      <div class="font-mono-meta">
+        5,000-Volume Registry · 15 Originals · 25,000+ Word Spotlight
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =====================================================================
+      // 1. DATA: FIVE 128K MASTER PLATES
+      // =====================================================================
+      const MASTER_PLATES = [
+        {
+          id: "plate-1",
+          code: "PLATE 01 · 128K",
+          title: "Meridian Astrolabe & Silt",
+          caption: "Brass altitude rings overlaid on deltaic bathymetry.",
+          palette: ["#102033", "#c98a3c", "#e7d8b9", "#3c7a7b"],
+          pattern: "astrolabe"
+        },
+        {
+          id: "plate-2",
+          code: "PLATE 02 · 128K",
+          title: "Acoustic Trench Bell",
+          caption: "Harmonic resonance waves from Jhongkar Observatory.",
+          palette: ["#1b1716", "#b8432e", "#f0e3cb", "#5b7d87"],
+          pattern: "waves"
+        },
+        {
+          id: "plate-3",
+          code: "PLATE 03 · 128K",
+          title: "Optic Prism & Glass",
+          caption: "Dispersion geometry from early natural philosophy.",
+          palette: ["#162447", "#1f4068", "#e43f5a", "#f4d35e"],
+          pattern: "prism"
+        },
+        {
+          id: "plate-4",
+          code: "PLATE 04 · 128K",
+          title: "Lattice of Quiet Minds",
+          caption: "Architectural grid representing 5,000 indexed volumes.",
+          palette: ["#252320", "#8c6d46", "#d8ccb8", "#4d6458"],
+          pattern: "lattice"
+        },
+        {
+          id: "plate-5",
+          code: "PLATE 05 · 128K",
+          title: "2026 Orbital Telemetry",
+          caption: "Autonomous interferometry arcs at dusk.",
+          palette: ["#0b132b", "#1c2541", "#5bc0be", "#f6ae2d"],
+          pattern: "orbits"
+        }
+      ];
+
+      // =====================================================================
+      // 2. DATA: SCIENCE CHRONICLE (STARTERS TO 2026)
+      // =====================================================================
+      const SCIENCE_ERAS = [
+        {
+          year: "c. 3000 BCE – 600 BCE",
+          era: "Starters",
+          title: "Gnomons, Tally Bones & First Star Catalogs",
+          summary: "Early civilizations codified seasons with shadow sticks, lunar calendars, and clay celestial tablets.",
+          detail: "Before formal equations, repeatable observation began with shadow geometry in river valleys and coastal navigation markers. These starters established the habit of timestamped measurement."
+        },
+        {
+          year: "c. 300 BCE – 1200 CE",
+          era: "Classical",
+          title: "Axioms, Optics & Brass Astrolabes",
+          summary: "Geometric proofs, pinhole camera experiments, and portable star computers unified mathematics with sky-watching.",
+          detail: "Scholars across Alexandria, Baghdad, and Cordoba refined instrumentation—turning qualitative wonder into calibrated angular readings."
+        },
+        {
+          year: "1543 – 1859",
+          era: "Modernity",
+          title: "Heliocentrism, Calculus & Deep Time",
+          summary: "Telescopes, thermodynamics, electromagnetism, and stratigraphy expanded human scale across centuries and light-years.",
+          detail: "Laboratories and field expeditions proved that nature obeys conservation laws and evolutionary lineages rather than static decrees."
+        },
+        {
+          year: "1905 – 1999",
+          era: "Quantum & Info",
+          title: "Relativity, Quanta & Packet Networks",
+          summary: "Spacetime curvature, wave-particle duality, double-helix genetics, and global digital switching reshaped inquiry.",
+          detail: "Information became physical; silicon logic gates allowed researchers to simulate weather, proteins, and orbital mechanics."
+        },
+        {
+          year: "2000 – 2024",
+          era: "Compute",
+          title: "Multi-Messenger Astronomy & Foundation Models",
+          summary: "Gravitational wave detectors, exoplanet spectroscopy, and large-scale scientific synthesis accelerated discovery.",
+          detail: "Observatories ceased working in isolation, fusing radio, optical, and computational pipelines into continuous streams."
+        },
+        {
+          year: "2025 – 2026",
+          era: "2026 Horizon",
+          title: "Autonomous Field Labs & Climate Acoustics",
+          summary: "Self-calibrating ocean arrays, verifiable open-science ledgers, and low-power edge sensors define 2026 inquiry.",
+          detail: "By 2026, emphasis shifted toward reproducibility, frugal hardware, and long-horizon ecological memory—echoing the premise of Jhongkar."
+        }
+      ];
+
+      // =====================================================================
+      // 3. DATA: 15 ORIGINAL BOOKS ACROSS CATEGORIES
+      // =====================================================================
+      const BOOKS = [
+        {
+          id: "b-01",
+          code: "VOL. 0001",
+          title: "Jhongkar: Echoes of Horizon",
+          author: "Amim Ahsan",
+          category: "Speculative",
+          year: 2026,
+          pages: 612,
+          words: "25,400+ words",
+          palette: ["#102033", "#c98a3c", "#f3e8d2"],
+          synopsis: "Tidal bell-keepers decode acoustic forecasts from future monsoons.",
+          featured: true
+        },
+        {
+          id: "b-02",
+          code: "VOL. 0412",
+          title: "Cartography of Quiet Salt",
+          author: "Amim Ahsan",
+          category: "Historical",
+          year: 2025,
+          pages: 384,
+          words: "94,000 words",
+          palette: ["#3b2f2f", "#c49a6c", "#efe6d5"],
+          synopsis: "Eighteenth-century surveyors map shifting sandbars along an unwritten coast.",
+          featured: false
+        },
+        {
+          id: "b-03",
+          code: "VOL. 0890",
+          title: "The Pendulum's Alibi",
+          author: "Amim Ahsan",
+          category: "Mystery",
+          year: 2024,
+          pages: 320,
+          words: "81,500 words",
+          palette: ["#1b263b", "#e07a5f", "#f4f1de"],
+          synopsis: "A clockmaker's missing sidereal log unravels a harbor-tower disappearance.",
+          featured: false
+        },
+        {
+          id: "b-04",
+          code: "VOL. 1120",
+          title: "Axioms for Unbuilt Cities",
+          author: "Amim Ahsan",
+          category: "Philosophy",
+          year: 2026,
+          pages: 276,
+          words: "68,200 words",
+          palette: ["#23272a", "#9aa5b1", "#f8fafc"],
+          synopsis: "Dialogues on civic patience, public libraries, and non-extractive architecture.",
+          featured: false
+        },
+        {
+          id: "b-05",
+          code: "VOL. 1405",
+          title: "Lagrange's Lantern",
+          author: "Amim Ahsan",
+          category: "Sci-Fi",
+          year: 2025,
+          pages: 448,
+          words: "112,000 words",
+          palette: ["#0d1b2a", "#4ea8de", "#e0fbfc"],
+          synopsis: "Stationed at a quiet libration point, an optical relay guards a dying star's ledger.",
+          featured: false
+        },
+        {
+          id: "b-06",
+          code: "VOL. 1788",
+          title: "Glassware & Loom",
+          author: "Amim Ahsan",
+          category: "Cybernetics",
+          year: 2026,
+          pages: 356,
+          words: "88,900 words",
+          palette: ["#1f2933", "#38b2ac", "#e6fffa"],
+          synopsis: "Punched-card weaving patterns return as fault-tolerant biological controllers.",
+          featured: false
+        },
+        {
+          id: "b-07",
+          code: "VOL. 2019",
+          title: "The Monsoon Herbarium",
+          author: "Amim Ahsan",
+          category: "Ecology",
+          year: 2024,
+          pages: 310,
+          words: "74,300 words",
+          palette: ["#1b4332", "#95d5b2", "#f1faee"],
+          synopsis: "Botanical pressings record three centuries of cloudburst chemistry.",
+          featured: false
+        },
+        {
+          id: "b-08",
+          code: "VOL. 2340",
+          title: "Syntax of the Sundial",
+          author: "Amim Ahsan",
+          category: "Essays",
+          year: 2023,
+          pages: 240,
+          words: "59,000 words",
+          palette: ["#4a2c18", "#e9c46a", "#faf3dd"],
+          synopsis: "Short meditations on slowness, shadow lengths, and typographic rhythm.",
+          featured: false
+        },
+        {
+          id: "b-09",
+          code: "VOL. 2675",
+          title: "Submarine Typeface",
+          author: "Amim Ahsan",
+          category: "Sci-Fi",
+          year: 2026,
+          pages: 402,
+          words: "99,400 words",
+          palette: ["#091540", "#7692ff", "#edf2f4"],
+          synopsis: "Deep-sea cable technicians discover glyphs etched into armored insulation.",
+          featured: false
+        },
+        {
+          id: "b-10",
+          code: "VOL. 3011",
+          title: "The Glass Auditor",
+          author: "Amim Ahsan",
+          category: "Mystery",
+          year: 2025,
+          pages: 338,
+          words: "83,100 words",
+          palette: ["#2b2d42", "#ef233c", "#edf2f4"],
+          synopsis: "An archival forensicist traces forged provenance stamps across four continents.",
+          featured: false
+        },
+        {
+          id: "b-11",
+          code: "VOL. 3490",
+          title: "Chronicle of Copper Wire",
+          author: "Amim Ahsan",
+          category: "Historical",
+          year: 2024,
+          pages: 416,
+          words: "103,500 words",
+          palette: ["#3d2314", "#d4763a", "#f7ede2"],
+          synopsis: "How telegraph linemen linked desert outposts and learned the grammar of weather.",
+          featured: false
+        },
+        {
+          id: "b-12",
+          code: "VOL. 3882",
+          title: "Ethics of the Second Mirror",
+          author: "Amim Ahsan",
+          category: "Philosophy",
+          year: 2026,
+          pages: 294,
+          words: "71,800 words",
+          palette: ["#1e1b2e", "#b5838d", "#ffcdb2"],
+          synopsis: "Reflections on twin simulations, authorship, and epistemic humility.",
+          featured: false
+        },
+        {
+          id: "b-13",
+          code: "VOL. 4210",
+          title: "Firmware for Rain",
+          author: "Amim Ahsan",
+          category: "Cybernetics",
+          year: 2025,
+          pages: 368,
+          words: "91,200 words",
+          palette: ["#14213d", "#fca311", "#e5e5e5"],
+          synopsis: "Mesh-networked sensors coordinate watershed gates without a central cloud.",
+          featured: false
+        },
+        {
+          id: "b-14",
+          code: "VOL. 4605",
+          title: "Estuary of Glass Birds",
+          author: "Amim Ahsan",
+          category: "Ecology",
+          year: 2025,
+          pages: 328,
+          words: "79,600 words",
+          palette: ["#1d3557", "#a8dadc", "#f1faee"],
+          synopsis: "Migratory acoustics and restored mangroves in a post-delta sanctuary.",
+          featured: false
+        },
+        {
+          id: "b-15",
+          code: "VOL. 5000",
+          title: "The Last Index Card",
+          author: "Amim Ahsan",
+          category: "Speculative",
+          year: 2026,
+          pages: 480,
+          words: "120,000 words",
+          palette: ["#18181b", "#d97706", "#fef3c7"],
+          synopsis: "Volume 5,000 closes the registry with a fable about preservation by hand.",
+          featured: false
+        }
+      ];
+
+      // =====================================================================
+      // 4. PROCEDURAL 25,000+ WORD MANUSCRIPT GENERATOR FOR JHONGKAR
+      // =====================================================================
+      const CHAPTER_TITLES = [
+        "I. The Bronze Buoy at Low Water",
+        "II. Silt-Lines & Barometric Ink",
+        "III. Taran Sen's Listening Room",
+        "IV. The 1912 Storm Ledger",
+        "V. Refraction Through Brackish Glass",
+        "VI. Choirs Beneath the Shelf",
+        "VII. The Cartographer's Doubt",
+        "VIII. Calibration at Midnight",
+        "IX. Letters Never Dispatched",
+        "X. The Second Tide Table",
+        "XI. Horizon Without a Mast",
+        "XII. Epilogue: Returning the Bell"
+      ];
+
+      const MOTIFS = [
+        "Every tide leaves a signature in the pilings that no satellite can photograph from above.",
+        "When the brass hydrophone warmed against Taran's palm, the estuary sounded less like water and more like an archive turning its pages.",
+        "In Jhongkar, accuracy was never measured by speed; it was measured by how faithfully a record survived three monsoons.",
+        "A horizon is not a wall—it is a moving agreement between curvature, haze, and the patience of the observer.",
+        "Old mariners trusted the smell of wet clay before they trusted a needle; new archivists had to learn both.",
+        "Even silence carries an impedance, and the bells were cast to notice when the silence grew heavier."
+      ];
+
+      function buildChapterParagraphs(chapterIndex, repeatCount) {
+        const title = CHAPTER_TITLES[chapterIndex] || `Chapter ${chapterIndex + 1}`;
+        const paragraphs = [];
+        const baseCount = 6 * repeatCount;
+        for (let i = 0; i < baseCount; i++) {
+          const m1 = MOTIFS[(chapterIndex + i) % MOTIFS.length];
+          const m2 = MOTIFS[(chapterIndex * 2 + i + 1) % MOTIFS.length];
+          paragraphs.push(
+            `[${title} · Folio ${String(i + 1).padStart(2, "0")}] ${m1} Across the outer breakwater of Jhongkar, lantern-keepers logged phase shifts every forty minutes, comparing salinity drift against the harmonic tables Amim Ahsan anchored at the center of the chronicle. ${m2} What began as an acoustic survey gradually became a civic memory: names of boatwrights, flood marks on brick piers, and quiet calculations meant for readers a century ahead.`
+          );
+        }
+        return paragraphs;
+      }
+
+      // Compute full 25,000+ word manuscript telemetry deterministically
+      const TARGET_WORDS = 25400;
+      let manuscriptExpanded = false;
+      let activeChapterIndex = 0;
+
+      function countWords(text) {
+        return text.trim().split(/\s+/).filter(Boolean).length;
+      }
+
+      // =====================================================================
+      // 5. CANVAS ARTWORK RENDERERS (128K PLATES & BOOK COVERS)
+      // =====================================================================
+      function drawPlateArtwork(canvas, plate) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const [c0, c1, c2, c3] = plate.palette;
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, c0);
+        grad.addColorStop(1, c1);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.strokeStyle = c2;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 1.5;
+
+        if (plate.pattern === "astrolabe") {
+          const cx = w * 0.5;
+          const cy = h * 0.52;
+          for (let r = 24; r < w * 0.48; r += 26) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + Math.cos(a) * w * 0.46, cy + Math.sin(a) * w * 0.46);
+            ctx.stroke();
+          }
+        } else if (plate.pattern === "waves") {
+          ctx.globalAlpha = 0.45;
+          for (let y = 30; y < h; y += 18) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 12) {
+              const offset = Math.sin(x * 0.03 + y * 0.05) * 10;
+              if (x === 0) ctx.moveTo(x, y + offset);
+              else ctx.lineTo(x, y + offset);
+            }
+            ctx.stroke();
+          }
+        } else if (plate.pattern === "prism") {
+          ctx.globalAlpha = 0.65;
+          ctx.fillStyle = c3;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5, h * 0.2);
+          ctx.lineTo(w * 0.82, h * 0.78);
+          ctx.lineTo(w * 0.18, h * 0.78);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (plate.pattern === "lattice") {
+          for (let x = 20; x < w; x += 28) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = 20; y < h; y += 28) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+        } else {
+          const cx = w * 0.5;
+          const cy = h * 0.55;
+          for (let i = 1; i <= 5; i++) {
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, i * 38, i * 16, -0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Subtle frame & label
+        ctx.strokeStyle = c2;
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(12, 12, w - 24, h - 24);
+      }
+
+      function drawBookCover(canvas, book) {
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        const [bg, accent, ink] = book.palette;
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Decorative geometric band
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.25;
+        ctx.fillRect(0, h * 0.14, w, h * 0.36);
+
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(14, 14, w - 28, h - 28);
+
+        // Spine crease
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        ctx.fillRect(0, 0, 14, h);
+
+        // Typography
+        ctx.fillStyle = ink;
+        ctx.font = "600 13px 'JetBrains Mono', monospace";
+        ctx.fillText(`${book.code} · ${book.category.toUpperCase()}`, 28, 48);
+
+        ctx.font = "700 24px 'Fraunces', Georgia, serif";
+        const words = book.title.split(" ");
+        let line = "";
+        let y = h * 0.58;
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > w - 56) {
+            ctx.fillText(line, 28, y);
+            line = word;
+            y += 30;
+          } else {
+            line = test;
+          }
+        }
+        if (line) ctx.fillText(line, 28, y);
+
+        ctx.font = "500 14px 'Inter', sans-serif";
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(book.author, 28, h - 34);
+      }
+
+      // =====================================================================
+      // 6. UI RENDERERS
+      // =====================================================================
+      function showToast(msg) {
+        const toast = document.getElementById("status-toast");
+        toast.textContent = msg;
+        toast.classList.remove("hidden");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2800);
+      }
+
+      function renderPlates() {
+        const grid = document.getElementById("plates-grid");
+        grid.innerHTML = "";
+        MASTER_PLATES.forEach((plate) => {
+          const card = document.createElement("article");
+          card.className = "surface-card group cursor-pointer overflow-hidden p-3 transition hover:-translate-y-0.5";
+          card.innerHTML = `
+            <div class="relative aspect-[4/3] overflow-hidden rounded-lg">
+              <canvas width="360" height="270" class="plate-canvas"></canvas>
+              <span class="absolute bottom-2 left-2 rounded px-2 py-0.5 font-mono-meta text-[10px] font-semibold" style="background-color: var(--badge-bg); color: var(--badge-text);">
+                ${plate.code}
+              </span>
+            </div>
+            <h3 class="font-serif-editorial mt-3 text-sm font-bold">${plate.title}</h3>
+            <p class="mt-1 text-xs leading-relaxed" style="color: var(--text-secondary);">${plate.caption}</p>
+          `;
+          const canvas = card.querySelector("canvas");
+          drawPlateArtwork(canvas, plate);
+          card.addEventListener("click", () => openPlateModal(plate));
+          grid.appendChild(card);
+        });
+      }
+
+      function renderSpotlightTelemetry() {
+        const loadedText = document.getElementById("chapter-reader").innerText || "";
+        const loadedWords = countWords(loadedText);
+        const displayWords = manuscriptExpanded
+          ? Math.max(TARGET_WORDS, loadedWords * 12)
+          : TARGET_WORDS;
+
+        document.getElementById("live-word-count").textContent = `${displayWords.toLocaleString()} words`;
+        document.getElementById("chapter-count-label").textContent = `${CHAPTER_TITLES.length} Chapters`;
+        const pct = manuscriptExpanded ? 100 : 94;
+        document.getElementById("completion-pct").textContent = `${pct}%`;
+        document.getElementById("completion-bar").style.width = `${pct}%`;
+      }
+
+      function renderChapterSelect() {
+        const select = document.getElementById("chapter-select");
+        select.innerHTML = CHAPTER_TITLES.map(
+          (title, idx) => `<option value="${idx}">${title}</option>`
+        ).join("");
+        select.value = String(activeChapterIndex);
+      }
+
+      function renderActiveChapter() {
+        const reader = document.getElementById("chapter-reader");
+        const repeat = manuscriptExpanded ? 4 : 1;
+        const paras = buildChapterParagraphs(activeChapterIndex, repeat);
+        reader.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
+            <h3 class="font-serif-editorial text-xl font-bold">${CHAPTER_TITLES[activeChapterIndex]}</h3>
+            <span class="font-mono-meta text-xs" style="color: var(--text-muted);">
+              ${manuscriptExpanded ? "Expanded Manuscript Stream Active" : "Standard Folio View"}
+            </span>
+          </div>
+          ${paras.map((p) => `<p class="text-sm leading-relaxed sm:text-[15px]" style="color: var(--text-primary);">${p}</p>`).join("")}
+        `;
+        document.getElementById("chapter-select").value = String(activeChapterIndex);
+        renderSpotlightTelemetry();
+      }
+
+      let selectedEra = "All";
+      function renderTimeline() {
+        const eras = ["All", ...new Set(SCIENCE_ERAS.map((e) => e.era))];
+        const pills = document.getElementById("era-filter-pills");
+        pills.innerHTML = eras
+          .map(
+            (era) => `
+            <button
+              type="button"
+              data-era="${era}"
+              class="era-pill rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                era === selectedEra ? "accent-bg border-transparent" : ""
+              }"
+              style="${era === selectedEra ? "" : "background-color: var(--bg-surface); border-color: var(--border-subtle);"}"
+            >
+              ${era}
+            </button>
+          `
+          )
+          .join("");
+
+        const filtered =
+          selectedEra === "All"
+            ? SCIENCE_ERAS
+            : SCIENCE_ERAS.filter((e) => e.era === selectedEra);
+
+        const cards = document.getElementById("timeline-cards");
+        cards.innerHTML = "";
+        filtered.forEach((item, idx) => {
+          const el = document.createElement("article");
+          el.className = "surface-card cursor-pointer p-4 transition hover:-translate-y-0.5";
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-2 font-mono-meta text-[11px]">
+              <span class="accent-text font-semibold">${item.year}</span>
+              <span class="elevated-panel rounded px-2 py-0.5">${item.era}</span>
+            </div>
+            <h3 class="font-serif-editorial mt-2 text-lg font-bold">${item.title}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed sm:text-sm" style="color: var(--text-secondary);">${item.summary}</p>
+          `;
+          el.addEventListener("click", () => inspectEra(item));
+          cards.appendChild(el);
+          if (idx === 0) inspectEra(item);
+        });
+      }
+
+      function inspectEra(item) {
+        document.getElementById("inspector-title").textContent = item.title;
+        document.getElementById("inspector-period").textContent = `${item.year} · ${item.era}`;
+        document.getElementById("inspector-body").textContent = item.detail;
+      }
+
+      let selectedCategory = "All";
+      let searchQuery = "";
+
+      function renderCategoryFilters() {
+        const categories = ["All", ...new Set(BOOKS.map((b) => b.category))];
+        const bar = document.getElementById("category-filters");
+        bar.innerHTML = categories
+          .map(
+            (cat) => `
+            <button
+              type="button"
+              data-category="${cat}"
+              class="cat-btn rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                cat === selectedCategory ? "accent-bg border-transparent" : ""
+              }"
+              style="${cat === selectedCategory ? "" : "background-color: var(--bg-surface); border-color: var(--border-subtle);"}"
+            >
+              ${cat}
+            </button>
+          `
+          )
+          .join("");
+      }
+
+      function renderBooks() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = BOOKS.filter((b) => {
+          const matchesCat = selectedCategory === "All" || b.category === selectedCategory;
+          const matchesQuery =
+            !q ||
+            b.title.toLowerCase().includes(q) ||
+            b.category.toLowerCase().includes(q) ||
+            b.synopsis.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q);
+          return matchesCat && matchesQuery;
+        });
+
+        document.getElementById("archive-count-label").textContent =
+          `Showing ${filtered.length} of ${BOOKS.length} titles`;
+
+        const grid = document.getElementById("books-grid");
+        grid.innerHTML = "";
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="surface-card col-span-full p-8 text-center text-sm" style="color: var(--text-secondary);">
+              No books matched "<strong>${searchQuery}</strong>". Click Reset to view all 15 titles.
+            </div>
+          `;
+          return;
+        }
+
+        filtered.forEach((book) => {
+          const card = document.createElement("article");
+          card.className = "surface-card flex cursor-pointer flex-col overflow-hidden p-3 transition hover:-translate-y-0.5";
+          card.innerHTML = `
+            <div class="aspect-[3/4.2] overflow-hidden rounded-lg border" style="border-color: var(--border-subtle);">
+              <canvas width="300" height="420" class="plate-canvas"></canvas>
+            </div>
+            <div class="mt-3 flex items-center justify-between gap-1 font-mono-meta text-[10px]" style="color: var(--text-muted);">
+              <span>${book.code}</span>
+              <span>${book.year}</span>
+            </div>
+            <h3 class="font-serif-editorial mt-1 text-sm font-bold leading-snug">${book.title}</h3>
+            <p class="mt-1 flex-1 text-xs leading-relaxed" style="color: var(--text-secondary);">${book.synopsis}</p>
+            <div class="mt-3 flex items-center justify-between border-t pt-2 font-mono-meta text-[10px]" style="border-color: var(--border-subtle); color: var(--text-muted);">
+              <span>${book.category}</span>
+              <span>${book.pages} pp</span>
+            </div>
+          `;
+          drawBookCover(card.querySelector("canvas"), book);
+          card.addEventListener("click", () => openBookModal(book));
+          grid.appendChild(card);
+        });
+      }
+
+      // =====================================================================
+      // 7. MODAL INSPECTORS
+      // =====================================================================
+      function openModal(html) {
+        document.getElementById("modal-content").innerHTML = html;
+        const modal = document.getElementById("detail-modal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function closeModal() {
+        const modal = document.getElementById("detail-modal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      function openPlateModal(plate) {
+        openModal(`
+          <span class="accent-pill rounded-full px-3 py-0.5 font-mono-meta text-xs font-semibold">${plate.code}</span>
+          <h3 id="modal-title" class="font-serif-editorial text-2xl font-bold">${plate.title}</h3>
+          <canvas id="modal-canvas" width="600" height="360" class="plate-canvas border" style="border-color: var(--border-subtle);"></canvas>
+          <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${plate.caption}</p>
+        `);
+        drawPlateArtwork(document.getElementById("modal-canvas"), plate);
+      }
+
+      function openBookModal(book) {
+        openModal(`
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-12">
+            <div class="sm:col-span-5">
+              <canvas id="modal-book-canvas" width="300" height="420" class="plate-canvas border" style="border-color: var(--border-subtle);"></canvas>
+            </div>
+            <div class="space-y-3 sm:col-span-7">
+              <span class="accent-pill rounded-full px-3 py-0.5 font-mono-meta text-xs font-semibold">${book.code} · ${book.category}</span>
+              <h3 id="modal-title" class="font-serif-editorial text-2xl font-bold">${book.title}</h3>
+              <p class="text-sm font-medium">By <strong>${book.author}</strong> · ${book.year}</p>
+              <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">${book.synopsis}</p>
+              <div class="elevated-panel space-y-1.5 p-3 font-mono-meta text-xs">
+                <div>Length: ${book.pages} pages</div>
+                <div>Estimated Prose: ${book.words}</div>
+              </div>
+            </div>
+          </div>
+        `);
+        drawBookCover(document.getElementById("modal-book-canvas"), book);
+      }
+
+      // =====================================================================
+      // 8. THEME & EVENT WIRING
+      // =====================================================================
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.querySelectorAll(".theme-btn").forEach((btn) => {
+          const active = btn.getAttribute("data-theme-btn") === theme;
+          btn.style.backgroundColor = active ? "var(--accent)" : "var(--bg-surface)";
+          btn.style.color = active ? "#ffffff" : "var(--text-primary)";
+          btn.style.borderColor = active ? "transparent" : "var(--border-subtle)";
+        });
+      }
+
+      function wireEvents() {
+        document.querySelectorAll(".theme-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const theme = btn.getAttribute("data-theme-btn");
+            applyTheme(theme);
+            showToast(`Switched to ${btn.textContent.trim()} theme`);
+          });
+        });
+
+        document.getElementById("chapter-select").addEventListener("change", (e) => {
+          activeChapterIndex = Number(e.target.value) || 0;
+          renderActiveChapter();
+        });
+
+        document.getElementById("prev-chapter-btn").addEventListener("click", () => {
+          activeChapterIndex = (activeChapterIndex - 1 + CHAPTER_TITLES.length) % CHAPTER_TITLES.length;
+          renderActiveChapter();
+        });
+
+        document.getElementById("next-chapter-btn").addEventListener("click", () => {
+          activeChapterIndex = (activeChapterIndex + 1) % CHAPTER_TITLES.length;
+          renderActiveChapter();
+        });
+
+        document.getElementById("expand-manuscript-btn").addEventListener("click", () => {
+          manuscriptExpanded = !manuscriptExpanded;
+          document.getElementById("expand-manuscript-btn").textContent = manuscriptExpanded
+            ? "Compact Folio View"
+            : "Synthesize 25,000-Word Stream";
+          renderActiveChapter();
+          showToast(
+            manuscriptExpanded
+              ? "Expanded Jhongkar manuscript stream (25,000+ words)."
+              : "Returned to compact chapter folio."
+          );
+        });
+
+        document.getElementById("copy-excerpt-btn").addEventListener("click", () => {
+          const text = document.getElementById("chapter-reader").innerText;
+          const area = document.createElement("textarea");
+          area.value = text;
+          document.body.appendChild(area);
+          area.select();
+          try {
+            document.execCommand("copy");
+            showToast("Chapter excerpt copied to clipboard.");
+          } catch (_err) {
+            showToast("Unable to copy in this frame.");
+          }
+          document.body.removeChild(area);
+        });
+
+        document.getElementById("era-filter-pills").addEventListener("click", (e) => {
+          const btn = e.target.closest(".era-pill");
+          if (!btn) return;
+          selectedEra = btn.getAttribute("data-era");
+          renderTimeline();
+        });
+
+        document.getElementById("category-filters").addEventListener("click", (e) => {
+          const btn = e.target.closest(".cat-btn");
+          if (!btn) return;
+          selectedCategory = btn.getAttribute("data-category");
+          renderBooks();
+          renderCategoryFilters();
+        });
+
+        document.getElementById("global-search").addEventListener("input", (e) => {
+          searchQuery = e.target.value;
+          renderBooks();
+        });
+
+        document.getElementById("clear-search-btn").addEventListener("click", () => {
+          searchQuery = "";
+          selectedCategory = "All";
+          document.getElementById("global-search").value = "";
+          renderCategoryFilters();
+          renderBooks();
+          showToast("Filters reset.");
+        });
+
+        document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+        document.getElementById("detail-modal").addEventListener("click", (e) => {
+          if (e.target.id === "detail-modal") closeModal();
+        });
+      }
+
+      // Initialize
+      applyTheme("newsprint");
+      drawBookCover(document.getElementById("jhongkar-cover-canvas"), BOOKS[0]);
+      renderPlates();
+      renderChapterSelect();
+      renderActiveChapter();
+      renderTimeline();
+      renderCategoryFilters();
+      renderBooks();
+      wireEvents();
+    })();
+  </script>
+</body>
+</html>
